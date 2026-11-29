@@ -1,78 +1,85 @@
-import { LightningElement, track } from 'lwc';
+import { LightningElement } from 'lwc';
 
-const socialSecurityRate = 0.0620;
-const medicareWithholdingRate = 0.0145;
-const federalTaxRates = [
-    { minIncome: 0, maxIncome: 10275, rate: 0.10 },
-    { minIncome: 10276, maxIncome: 41775, rate: 0.12 },
-    { minIncome: 41776, maxIncome: 89075, rate: 0.22 },
-    { minIncome: 89076, maxIncome: 170050, rate: 0.24 },
-    { minIncome: 170051, maxIncome: 215950, rate: 0.32 },
-    { minIncome: 215951, maxIncome: 539900, rate: 0.35 },
-    { minIncome: 539901, maxIncome: Infinity, rate: 0.37 },
+const SOCIAL_SECURITY_RATE = 0.062;
+const MEDICARE_RATE = 0.0145;
+
+// Each bracket's upper limit. Tax is progressive: each rate applies only to
+// the slice of income that falls inside that bracket.
+const FEDERAL_BRACKETS = [
+    { upTo: 10275, rate: 0.10 },
+    { upTo: 41775, rate: 0.12 },
+    { upTo: 89075, rate: 0.22 },
+    { upTo: 170050, rate: 0.24 },
+    { upTo: 215950, rate: 0.32 },
+    { upTo: 539900, rate: 0.35 },
+    { upTo: Infinity, rate: 0.37 }
 ];
 
+// Always 2 decimals, always commas (e.g. 12,400.00 and 46.70)
+const money = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+});
+// Whole dollars for the slider readout (e.g. 200,000)
+const wholeDollars = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
 export default class TaxCalculator extends LightningElement {
-    @track salary = 0;
-    @track formattedSalary = '0';
-    yearlyPay = 0;
-    yearlyRoundedPay = 0;
-    sixMonthsPay = 0;
-    monthlyPay = 0;
-    biWeeklyPay = 0;
-    federalWithholdings = 0;
-    socialSecurityWithholdings = 0;
-    medicareWitholdings = 0;
+    salary = 0;
 
     updateSalary(event) {
-        this.salary = event.target.value;
-        this.formattedSalary = `${parseInt(this.salary).toLocaleString()}`;
-        this.handleCalculations();
+        // Slider values arrive as strings; store a number
+        this.salary = Number(event.target.value) || 0;
     }
 
-    handleCalculations() {
-        let federalTax = 0;
-        for (const bracket of federalTaxRates) {
-            if (this.salary >= bracket.minIncome && this.salary <= bracket.maxIncome) {
-                federalTax = (bracket.rate * this.salary) - (bracket.minIncome * bracket.rate);
-                this.federalWithholdings = federalTax.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    get federalTaxAmount() {
+        let tax = 0;
+        let lowerLimit = 0;
+        for (const bracket of FEDERAL_BRACKETS) {
+            if (this.salary <= lowerLimit) {
                 break;
             }
+            const taxableInBracket = Math.min(this.salary, bracket.upTo) - lowerLimit;
+            tax += taxableInBracket * bracket.rate;
+            lowerLimit = bracket.upTo;
         }
-        
-        // Calculate Social Security Tax and Medicare Tax
-        this.socialSecurityWithholdings = (this.salary * socialSecurityRate).toFixed(2);
-        this.medicareWitholdings = (this.salary * medicareWithholdingRate).toFixed(2);
-        
-        // Calculate net yearly pay after deductions
-        this.yearlyPay = this.salary - (federalTax + parseFloat(this.socialSecurityWithholdings) + parseFloat(this.medicareWitholdings));
-        
-        // Calculate other pay values
-        this.yearlyRoundedPay = this.yearlyPay.toLocaleString(undefined, { maximumFractionDigits: 2 });
-        this.sixMonthsPay = (this.yearlyPay / 2).toLocaleString(undefined, { maximumFractionDigits: 2 });
-        this.monthlyPay = (this.yearlyPay / 12).toLocaleString(undefined, { maximumFractionDigits: 2 });
-        this.biWeeklyPay = (this.yearlyPay / 26).toLocaleString(undefined, { maximumFractionDigits: 2 });
+        return tax;
     }
 
-    calculatePay(event) {
-        const inputValue = event.target.value.trim(); // Remove leading/trailing spaces
+    get socialSecurityAmount() {
+        return this.salary * SOCIAL_SECURITY_RATE;
+    }
 
-        if (inputValue === '' && this.retrievedSalary === null) {
-            // If the input is empty, reset all values to zero
-            this.salary = 0;
-            this.formattedSalary = '$0';
-            this.yearlyPay = 0;
-            this.yearlyRoundedPay = 0;
-            this.sixMonthsPay = 0;
-            this.monthlyPay = 0;
-            this.biWeeklyPay = 0;
-            this.federalWithholdings = 0;
-            this.socialSecurityWithholdings = 0;
-            this.medicareWitholdings = 0;
-        } else if (inputValue !== '') {
-            // If the input is not empty, proceed with calculations
-            this.salary = parseFloat(inputValue);
-            this.updateSalary(event);
-        }
+    get medicareAmount() {
+        return this.salary * MEDICARE_RATE;
+    }
+
+    get netYearlyAmount() {
+        return this.salary - this.federalTaxAmount - this.socialSecurityAmount - this.medicareAmount;
+    }
+
+    // Formatted values used by the template (names match the existing HTML)
+    get formattedSalary() {
+        return wholeDollars.format(this.salary);
+    }
+    get federalWithholdings() {
+        return money.format(this.federalTaxAmount);
+    }
+    get socialSecurityWithholdings() {
+        return money.format(this.socialSecurityAmount);
+    }
+    get medicareWitholdings() {
+        return money.format(this.medicareAmount);
+    }
+    get yearlyRoundedPay() {
+        return money.format(this.netYearlyAmount);
+    }
+    get sixMonthsPay() {
+        return money.format(this.netYearlyAmount / 2);
+    }
+    get monthlyPay() {
+        return money.format(this.netYearlyAmount / 12);
+    }
+    get biWeeklyPay() {
+        return money.format(this.netYearlyAmount / 26);
     }
 }
