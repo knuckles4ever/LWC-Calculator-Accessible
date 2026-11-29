@@ -1,51 +1,80 @@
 <template>
-    <div class="custom-container" role="region" aria-labelledby="net-salary-calculator">
+    <div class="custom-container" role="region" aria-labelledby="calc-heading">
         <lightning-card>
-            <h1 id="net-salary-calculator" class="headerFont">Net Salary Calculator</h1>
+            <h2 id="calc-heading" class="headerFont">Net Salary Calculator</h2>
+            <p class="estimate-note slds-p-horizontal_medium">
+                Estimate based on 2026 federal rates for a single filer, using the standard deduction.
+            </p>
+
             <div class="slds-p-around_medium">
+                <!-- Slider: labeled by "Gross Salary", described by the range and instructions -->
                 <div class="slds-form-element">
-                    <label class="slds-form-element__label" for="slider-id-2">
-                        <span class="slds-slider-label">
-                            <span class="slds-slider-label__label" style="font-weight: bold; font-size: 18px; color: black;">Gross Salary</span>
-                            <span class="slds-slider-label__range" style="font-weight: bold; font-size: 18px; color: black;">$0 - $200,000<br></span>
-                        </span>
-                    </label>
-                    <div class="slider-container" aria-labelledby="gross-salary-label">
+                    <label class="slds-form-element__label slider-label" for="salary-slider">Gross Salary</label>
+                    <p id="salary-range" class="slider-range">$0 to $200,000</p>
+                    <div class="slider-container">
                         <div class="slds-form-element__control">
                             <div class="slds-slider">
-                                <span class="slds-slider__value slider-value" aria-live="polite" aria-atomic="true">
-                                    ${formattedSalary}
-                                </span>
-                                <input type="range" id="slider-id-2" class="slds-slider__range" oninput={updateSalary} value={salary} min="0" max="200000" aria-labelledby="gross-salary-label" />
+                                <span class="slds-slider__value slider-value" aria-hidden="true">${formattedSalary}</span>
+                                <input
+                                    type="range"
+                                    id="salary-slider"
+                                    class="slds-slider__range"
+                                    min="0"
+                                    max="200000"
+                                    step="1000"
+                                    value={salary}
+                                    aria-valuetext={sliderValueText}
+                                    aria-describedby="salary-range salary-instructions"
+                                    oninput={updateSalary} />
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="slider-description">
-                    <span style="font-weight: bold;" class="error-text" aria-live="polite"><br>Move the slider to choose your salary.</span>
+
+                <!-- Typed alternative for exact amounts (keyboard, voice control, and precision) -->
+                <div class="typed-salary">
+                    <lightning-input
+                        type="number"
+                        label="Or type an exact gross salary"
+                        formatter="currency"
+                        step="1"
+                        min="0"
+                        max="200000"
+                        value={salary}
+                        message-when-range-overflow="Enter an amount of $200,000 or less."
+                        message-when-range-underflow="Enter an amount of $0 or more."
+                        onchange={handleTypedSalary}>
+                    </lightning-input>
                 </div>
-                <div class="slider-description">
-                    <span style="font-weight: bold;" class="error-text" aria-live="polite">Your tax calculations are listed below.</span>
-                </div>
+
+                <p id="salary-instructions" class="instructions">
+                    Move the slider or type an amount. Your results update automatically.
+                </p>
             </div>
 
-            <!-- Pay Container Starts Here -->
+            <!-- Results -->
             <div class="pay-container slds-p-around_medium">
-                <!-- Focusable divs instead of p for better control -->
-                <div class="pay-values" tabindex="0">
-                    <div class="pay-item">Yearly Pay: <span class="blue-text">${yearlyRoundedPay}</span></div>
-                    <div class="pay-item">6 Months Pay: <span class="blue-text">${sixMonthsPay}</span></div>
-                    <div class="pay-item">Monthly Pay: <span class="blue-text">${monthlyPay}</span></div>
-                    <div class="pay-item">Bi-Weekly Pay: <span class="blue-text">${biWeeklyPay}</span></div>
+                <div class="pay-values">
+                    <h3 class="subTitleText">Take-Home Pay</h3>
+                    <dl>
+                        <div class="pay-item"><dt>Yearly Pay:</dt> <dd class="blue-text">${yearlyRoundedPay}</dd></div>
+                        <div class="pay-item"><dt>6 Months Pay:</dt> <dd class="blue-text">${sixMonthsPay}</dd></div>
+                        <div class="pay-item"><dt>Monthly Pay:</dt> <dd class="blue-text">${monthlyPay}</dd></div>
+                        <div class="pay-item"><dt>Bi-Weekly Pay:</dt> <dd class="blue-text">${biWeeklyPay}</dd></div>
+                    </dl>
                 </div>
-
-                <div class="rounded-box slds-p-around_medium" tabindex="0">
-                    <p class="subTitleText">Yearly Deductions</p>
-                    <div class="pay-item">Federal Tax: <span class="red-text">${federalWithholdings}</span></div>
-                    <div class="pay-item">SS Tax: <span class="red-text">${socialSecurityWithholdings}</span></div>
-                    <div class="pay-item">Medicare Tax: <span class="red-text">${medicareWitholdings}</span></div>
+                <div class="rounded-box slds-p-around_medium">
+                    <h3 class="subTitleText">Yearly Deductions</h3>
+                    <dl>
+                        <div class="pay-item"><dt>Federal Tax:</dt> <dd class="red-text">${federalWithholdings}</dd></div>
+                        <div class="pay-item"><dt>Social Security Tax:</dt> <dd class="red-text">${socialSecurityWithholdings}</dd></div>
+                        <div class="pay-item"><dt>Medicare Tax:</dt> <dd class="red-text">${medicareWitholdings}</dd></div>
+                    </dl>
                 </div>
             </div>
+
+            <!-- Screen reader summary, announced once the value stops changing -->
+            <div class="slds-assistive-text" aria-live="polite" aria-atomic="true">{resultsAnnouncement}</div>
         </lightning-card>
     </div>
 </template>

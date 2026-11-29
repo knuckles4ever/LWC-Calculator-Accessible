@@ -5,152 +5,131 @@
     color: black;
 }
 
-/* Style the "Enter Salary" label */
+/* Calculator title */
 .headerFont {
-    font-size: 30px; 
-    color: #3f51b5; /* Updated blue color */
+    font-size: 30px;
+    color: #3f51b5;
     font-family: 'Lato', sans-serif;
-    font-weight: bold; 
+    font-weight: bold;
     padding: 5px 5px 5px 15px;
-}
-
-/* Style the pay and deduction elements */
-.pay-values, .rounded-box {
-    display: block;
-    margin: 10px 0; /* Space out the elements to avoid squishing */
-}
-
-/* Pay and deduction items style */
-.pay-item {
-    margin: 5px 0; /* Add space between pay/deduction items */
-    font-weight: bold;
-    word-wrap: break-word; /* Prevents squishing */
-    white-space: nowrap; /* Prevents content from collapsing into a single line */
-    min-width: 150px; /* Add a minimum width to prevent squishing at 0 values */
-}
-
-/* Ensure consistency between div and p */
-.pay-values div, .rounded-box div {
-    font-size: 16px;
-    padding: 5px 0;
-}
-
-/* Style the paragraph elements */
-p {
-    font-size: 16px;
-    color: black;
     margin: 0;
-    padding: 10px 0; 
-    font-weight: bold;
-}
-.custom-container {
-    border-radius: 10px;        /* Rounded corners for the entire calculator */
-    padding: 10px;
-    background-color: #f5f5f5;
-    width: 100%; 
-    box-sizing: border-box; 
 }
 
+/* "Estimate based on..." note: #5c5c5c is 6.7:1 on white */
+.estimate-note {
+    font-size: 16px;
+    color: #5c5c5c;
+    margin: 0 0 5px 0;
+}
+
+/* Slider label and range */
+.slider-label {
+    font-weight: bold;
+    font-size: 18px;
+    color: black;
+}
+.slider-range {
+    font-weight: bold;
+    font-size: 18px;
+    color: black;
+    margin: 0 0 5px 0;
+}
+
+/* Instructions */
+.instructions {
+    font-size: 16px;
+    font-weight: bold;
+    color: black;
+    margin: 15px 0 0 0;
+}
+
+/* Typed salary input */
+.typed-salary {
+    margin-top: 15px;
+    max-width: 320px;
+}
+
+/* Results layout */
 .pay-container {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start; /* Make sure items align from the top */
-    flex-wrap: wrap; /* Ensure the layout doesn't squish when the screen is narrow */
+    align-items: flex-start;
+    flex-wrap: wrap; /* Stacks on narrow screens and at high zoom */
+    gap: 15px;
 }
-
-/* Desktop and larger screens */
 .pay-values {
     flex: 1;
-    padding: 0px;
-    min-width: 150px;
-    margin-top: 20px; /* Add margin for desktop */
+    min-width: 0;
+    margin-top: 20px;
 }
-
-/* For screens smaller than 600px (Mobile) */
 @media only screen and (max-width: 600px) {
     .pay-values {
-        margin-top: 0; /* Remove margin on mobile */
+        margin-top: 0;
     }
 }
-
 .rounded-box {
     width: 250px;
-    background-color: #f5f5f5; 
+    max-width: 100%; /* Never wider than the screen (reflow at 320px) */
+    background-color: #f5f5f5;
     border-radius: 20px;
     border: 2px solid #d8d8d8;
     padding: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
 }
 
-/* Color styles */
-.red-text {
-    color: red;
-}
-
-.blue-text {
-    color: #3f51b5;
-}
-
-/* Subtitle styling */
+/* Section headings inside the results */
 .subTitleText {
     font-size: 16px;
-    margin-bottom: 5px;
-    
+    font-weight: bold;
+    color: black;
+    margin: 0 0 5px 0;
+}
+
+/* Label/value pairs: text can wrap so nothing is cut off when zoomed */
+dl {
+    margin: 0;
+}
+.pay-item {
+    margin: 5px 0;
+    padding: 5px 0;
+    font-size: 16px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+.pay-item dt,
+.pay-item dd {
+    display: inline;
+    margin: 0;
+}
+
+/* Value colors (contrast checked on both white and #f5f5f5) */
+.blue-text {
+    color: #3f51b5; /* 6.3:1 or better */
+}
+.red-text {
+    color: #b3261e; /* 6.0:1 or better; the old pure red failed at 3.7:1 */
+}
+
+/* Overall container */
+.custom-container {
+    border-radius: 10px;
+    padding: 10px;
+    background-color: #f5f5f5;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /* Slider container */
 .slider-container {
     border: 2px solid #d8d8d8;
     border-radius: 10px;
-    padding: 20px 15px 5px 15px;
+    padding: 20px 15px 10px 15px;
     background-color: #f5f5f5;
     width: 100%;
     box-sizing: border-box;
     margin-top: 10px;
 }
-
-/* Custom slider styles */
-input[type="range"] {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 8px;
-    background: #d8d8d8;
-    border-radius: 5px;
-    outline: none;
-    opacity: 0.9;
-    transition: opacity 0.3s ease;
-    margin: 0;
-}
-
-input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    background: #3f51b5;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: background-color 0.3s ease;
-}
-
-input[type="range"]:hover::-webkit-slider-thumb {
-    background-color: #303f9f;
-}
-
-input[type="range"]::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    background: #3f51b5;
-    cursor: pointer;
-    border-radius: 50%;
-    transition: background-color 0.3s ease;
-}
-
-input[type="range"]:hover::-moz-range-thumb {
-    background-color: #303f9f;
-}
-
 .slider-value {
     display: inline-block;
     min-width: 80px;
@@ -158,4 +137,72 @@ input[type="range"]:hover::-moz-range-thumb {
     margin-bottom: 5px;
     font-weight: bold;
     color: #3f51b5;
+}
+
+/* Custom slider: track is #8a8a8a so it meets 3:1 against the background */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: #8a8a8a;
+    border-radius: 5px;
+    margin: 0;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px; /* WCAG 2.2 minimum target size */
+    height: 24px;
+    background: #3f51b5;
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color 0.3s ease;
+}
+input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    background: #3f51b5;
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color 0.3s ease;
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+    background-color: #303f9f;
+}
+input[type="range"]:hover::-moz-range-thumb {
+    background-color: #303f9f;
+}
+
+/* Visible keyboard focus (the old CSS removed it) */
+input[type="range"]:focus {
+    outline: none;
+}
+input[type="range"]:focus-visible {
+    outline: 3px solid #3f51b5;
+    outline-offset: 4px;
+}
+
+/* Windows High Contrast / forced colors: use the system slider so it stays visible */
+@media (forced-colors: active) {
+    input[type="range"] {
+        -webkit-appearance: auto;
+        appearance: auto;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: auto;
+        appearance: auto;
+    }
+}
+
+/* Respect users who turn off animations */
+@media (prefers-reduced-motion: reduce) {
+    input[type="range"]::-webkit-slider-thumb {
+        transition: none;
+    }
+    input[type="range"]::-moz-range-thumb {
+        transition: none;
+    }
 }
